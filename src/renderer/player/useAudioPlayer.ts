@@ -9,12 +9,14 @@ export interface AudioPlayerController {
   queueTracks: Track[];
   state: typeof initialPlayerState;
   playbackError: string | null;
+  isMuted: boolean;
   playTrack: (trackId: string, queueTrackIds?: string[]) => void;
   togglePlay: () => void;
   nextTrack: () => void;
   previousTrack: () => void;
   setCurrentTime: (timeSec: number) => void;
   setVolume: (volume: number) => void;
+  toggleMute: () => void;
   cycleRepeatMode: () => void;
   toggleShuffle: () => void;
 }
@@ -74,6 +76,7 @@ export const useAudioPlayer = (tracksById: TrackMap): AudioPlayerController => {
   }));
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const lastNonZeroVolumeRef = useRef<number>(initialPlayerState.volume);
 
   if (!audioRef.current) {
     audioRef.current = new Audio();
@@ -152,6 +155,12 @@ export const useAudioPlayer = (tracksById: TrackMap): AudioPlayerController => {
   }, [state.volume]);
 
   useEffect(() => {
+    if (state.volume > 0) {
+      lastNonZeroVolumeRef.current = state.volume;
+    }
+  }, [state.volume]);
+
+  useEffect(() => {
     if (!currentTrack) {
       return;
     }
@@ -212,6 +221,16 @@ export const useAudioPlayer = (tracksById: TrackMap): AudioPlayerController => {
     dispatch({ type: 'set-volume', volume });
   };
 
+  const toggleMute = (): void => {
+    if (state.volume > 0) {
+      dispatch({ type: 'set-volume', volume: 0 });
+      return;
+    }
+
+    const restoreVolume = lastNonZeroVolumeRef.current > 0 ? lastNonZeroVolumeRef.current : initialPlayerState.volume;
+    dispatch({ type: 'set-volume', volume: restoreVolume });
+  };
+
   const cycleRepeatMode = (): void => {
     const currentIndex = repeatOrder.indexOf(state.repeatMode);
     const nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % repeatOrder.length;
@@ -227,12 +246,14 @@ export const useAudioPlayer = (tracksById: TrackMap): AudioPlayerController => {
     queueTracks,
     state,
     playbackError,
+    isMuted: state.volume <= 0.001,
     playTrack,
     togglePlay,
     nextTrack,
     previousTrack,
     setCurrentTime,
     setVolume,
+    toggleMute,
     cycleRepeatMode,
     toggleShuffle,
   };

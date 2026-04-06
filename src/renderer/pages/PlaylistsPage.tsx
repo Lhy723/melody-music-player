@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import UseAnimations from 'react-useanimations';
+import plusToX from 'react-useanimations/lib/plusToX';
+import trash from 'react-useanimations/lib/trash';
 import { Playlist, Track } from '../../shared/types';
 import { PageContainer } from '../components/PageContainer';
 import { formatDuration } from '../utils/format';
@@ -96,7 +98,7 @@ export const PlaylistsPage = ({
               disabled={isBusy}
               onClick={handleCreatePlaylist}
               aria-label="Create playlist">
-              <Plus size={18} />
+              <UseAnimations animation={plusToX} size={18} strokeColor="currentColor" />
             </button>
           </div>
           <div className="max-h-[420px] space-y-1 overflow-y-auto pr-1 custom-scrollbar">
@@ -151,7 +153,7 @@ export const PlaylistsPage = ({
                   disabled={isBusy}
                   onClick={handleDeletePlaylist}
                   aria-label="Delete playlist">
-                  <Trash2 size={16} />
+                  <UseAnimations animation={trash} size={16} strokeColor="currentColor" />
                 </button>
               </div>
 

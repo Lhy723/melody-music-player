@@ -1,5 +1,10 @@
 import React from 'react';
-import { Bug, ClipboardCopy, FolderOpen, RefreshCw, Wrench } from 'lucide-react';
+import { Bug } from 'lucide-react';
+import UseAnimations from 'react-useanimations';
+import copy from 'react-useanimations/lib/copy';
+import folder from 'react-useanimations/lib/folder';
+import loading2 from 'react-useanimations/lib/loading2';
+import settings from 'react-useanimations/lib/settings';
 import { PageContainer } from '../components/PageContainer';
 import { ThemeMode } from '../theme/useThemeMode';
 
@@ -94,7 +99,7 @@ export const SettingsPage = ({
             type="button"
             disabled={isWorking || isScanningLibrary}
             onClick={() => void onPickMusicFolder()}>
-            <FolderOpen size={16} />
+            <UseAnimations animation={folder} size={16} strokeColor="currentColor" />
             {isPickingFolder ? 'Choosing...' : 'Choose Folder'}
           </button>
           <button
@@ -102,7 +107,13 @@ export const SettingsPage = ({
             type="button"
             disabled={isWorking || isPickingFolder || !musicFolderPath}
             onClick={() => void onScanLibrary()}>
-            <RefreshCw size={16} />
+            <UseAnimations
+              animation={loading2}
+              size={16}
+              strokeColor="currentColor"
+              loop={isScanningLibrary}
+              autoplay={isScanningLibrary}
+            />
             {isScanningLibrary ? 'Scanning...' : 'Rescan Library'}
           </button>
         </div>
@@ -186,14 +197,14 @@ export const SettingsPage = ({
                   type="button"
                   onClick={() => void onCopyDebugSnapshot()}
                   className="no-drag inline-flex items-center gap-2 rounded-lg bg-on-surface px-3 py-2 text-xs font-medium text-background transition-colors hover:bg-on-surface/90">
-                  <ClipboardCopy size={14} />
+                  <UseAnimations animation={copy} size={14} strokeColor="currentColor" />
                   Copy Debug Snapshot
                 </button>
                 <button
                   type="button"
                   onClick={() => void onToggleDevTools()}
                   className="no-drag inline-flex items-center gap-2 rounded-lg bg-on-surface/12 px-3 py-2 text-xs font-medium text-on-surface transition-colors hover:bg-on-surface/18">
-                  <Wrench size={14} />
+                  <UseAnimations animation={settings} size={14} strokeColor="currentColor" />
                   Toggle DevTools
                 </button>
               </div>

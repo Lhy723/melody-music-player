@@ -1,15 +1,15 @@
 import React from 'react';
 import {
   ListMusic,
-  Maximize2,
-  Pause,
-  Play,
   Repeat,
   Shuffle,
-  SkipBack,
-  SkipForward,
-  Volume2,
 } from 'lucide-react';
+import UseAnimations from 'react-useanimations';
+import maximizeMinimize from 'react-useanimations/lib/maximizeMinimize';
+import playPause from 'react-useanimations/lib/playPause';
+import skipBack from 'react-useanimations/lib/skipBack';
+import skipForward from 'react-useanimations/lib/skipForward';
+import volumeIcon from 'react-useanimations/lib/volume';
 import { RepeatMode, Track } from '../../shared/types';
 import { formatDuration } from '../utils/format';
 
@@ -26,6 +26,7 @@ type BottomPlayerProps = {
   onPreviousTrack: () => void;
   onSeek: (timeSec: number) => void;
   onSetVolume: (volume: number) => void;
+  onToggleMute: () => void;
   onCycleRepeatMode: () => void;
   onToggleShuffle: () => void;
   onOpenFullscreen: () => void;
@@ -59,6 +60,7 @@ export const BottomPlayer = ({
   onPreviousTrack,
   onSeek,
   onSetVolume,
+  onToggleMute,
   onCycleRepeatMode,
   onToggleShuffle,
   onOpenFullscreen,
@@ -83,7 +85,7 @@ export const BottomPlayer = ({
             className="h-full w-full object-cover"
           />
           <span className="pointer-events-none absolute inset-0 flex items-center justify-center gap-1 rounded-xl bg-black/35 text-[10px] font-semibold tracking-wide text-white opacity-0 transition-opacity duration-200 group-hover/cover:opacity-100 group-focus-visible/cover:opacity-100">
-            <Maximize2 size={11} />
+            <UseAnimations animation={maximizeMinimize} size={11} strokeColor="currentColor" />
             Full
           </span>
         </button>
@@ -103,17 +105,24 @@ export const BottomPlayer = ({
             <Shuffle size={18} />
           </button>
           <button className={controlClass} type="button" aria-label="Previous track" onClick={onPreviousTrack}>
-            <SkipBack size={20} />
+            <UseAnimations animation={skipBack} size={20} strokeColor="currentColor" />
           </button>
           <button
             className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-on-surface text-background transition-transform hover:scale-105"
             type="button"
             aria-label={isPlaying ? 'Pause' : 'Play'}
             onClick={onTogglePlay}>
-            {isPlaying ? <Pause size={18} /> : <Play size={18} className="ml-0.5 fill-current" />}
-          </button>
+            <UseAnimations
+                key={isPlaying ? 'playing' : 'paused'}
+                animation={playPause}
+                size={18}
+                strokeColor="currentColor"
+                reverse={!isPlaying}
+                wrapperStyle={{ pointerEvents: 'none' }}
+              />
+            </button>
           <button className={controlClass} type="button" aria-label="Next track" onClick={onNextTrack}>
-            <SkipForward size={20} />
+            <UseAnimations animation={skipForward} size={20} strokeColor="currentColor" />
           </button>
           <button
             className={`${controlClass} ${
@@ -144,7 +153,13 @@ export const BottomPlayer = ({
       <div className="flex flex-1 items-center justify-end gap-2.5">
         <ListMusic size={17} className="text-on-surface-variant" />
         <div className="flex items-center gap-2">
-          <Volume2 size={17} className="text-on-surface-variant" />
+          <button
+            className={`${controlClass} inline-flex`}
+            type="button"
+            aria-label={volume <= 0.001 ? 'Unmute' : 'Mute'}
+            onClick={onToggleMute}>
+            <UseAnimations animation={volumeIcon} size={17} strokeColor="currentColor" reverse={volume <= 0.001} />
+          </button>
           <input
             className="no-thumb-slider w-20"
             style={{ ['--range-progress' as string]: `${volumePercent}%` }}

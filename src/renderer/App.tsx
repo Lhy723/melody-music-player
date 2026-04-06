@@ -539,6 +539,7 @@ export default function App(): React.JSX.Element {
       return (
         <SongsPage
           tracks={library.tracks}
+          currentTrackId={player.currentTrack?.id ?? null}
           onPlayTrack={(trackId, queueTrackIds) => player.playTrack(trackId, queueTrackIds)}
         />
       );
@@ -629,6 +630,7 @@ export default function App(): React.JSX.Element {
             onPreviousTrack={player.previousTrack}
             onSeek={player.setCurrentTime}
             onSetVolume={player.setVolume}
+            onToggleMute={player.toggleMute}
             onCycleRepeatMode={player.cycleRepeatMode}
             onToggleShuffle={player.toggleShuffle}
             onOpenFullscreen={handleOpenFullscreen}

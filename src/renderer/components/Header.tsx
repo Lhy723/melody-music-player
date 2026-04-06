@@ -1,5 +1,9 @@
 import React from 'react';
-import { Bell, Minus, MoonStar, Square, Sun, X } from 'lucide-react';
+import { Minus, Square } from 'lucide-react';
+import UseAnimations from 'react-useanimations';
+import notification from 'react-useanimations/lib/notification';
+import plusToX from 'react-useanimations/lib/plusToX';
+import toggle from 'react-useanimations/lib/toggle';
 import { ResolvedTheme } from '../theme/useThemeMode';
 
 type HeaderProps = {
@@ -22,10 +26,10 @@ export const Header = ({ title, subtitle, resolvedTheme, onToggleTheme }: Header
 
     <div className="relative z-10 flex items-center gap-2">
       <button className={controlButtonClass} type="button" aria-label="Toggle theme" onClick={onToggleTheme}>
-        {resolvedTheme === 'dark' ? <Sun size={16} /> : <MoonStar size={16} />}
+        <UseAnimations animation={toggle} size={16} strokeColor="currentColor" reverse={resolvedTheme === 'dark'} />
       </button>
       <button className={controlButtonClass} type="button" aria-label="Notifications">
-        <Bell size={16} />
+        <UseAnimations animation={notification} size={16} strokeColor="currentColor" />
       </button>
       <button
         className={controlButtonClass}
@@ -46,7 +50,7 @@ export const Header = ({ title, subtitle, resolvedTheme, onToggleTheme }: Header
         type="button"
         aria-label="Close"
         onClick={() => window.windowControls?.close()}>
-        <X size={15} />
+        <UseAnimations animation={plusToX} size={15} strokeColor="currentColor" reverse />
       </button>
     </div>
   </header>

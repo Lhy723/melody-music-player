@@ -1,5 +1,10 @@
 import React from 'react';
-import { ChevronDown, Pause, Play, Repeat, Shuffle, SkipBack, SkipForward } from 'lucide-react';
+import { Repeat, Shuffle } from 'lucide-react';
+import UseAnimations from 'react-useanimations';
+import arrowDown from 'react-useanimations/lib/arrowDown';
+import playPause from 'react-useanimations/lib/playPause';
+import skipBack from 'react-useanimations/lib/skipBack';
+import skipForward from 'react-useanimations/lib/skipForward';
 import { RepeatMode, Track } from '../../shared/types';
 import { formatDuration } from '../utils/format';
 
@@ -51,7 +56,7 @@ export const FullscreenPlayer = ({
           type="button"
           aria-label="Close fullscreen player"
           onClick={onClose}>
-          <ChevronDown size={22} />
+          <UseAnimations animation={arrowDown} size={22} strokeColor="currentColor" />
         </button>
 
         <div className="mx-auto grid h-full w-full max-w-5xl place-items-center gap-8 lg:grid-cols-[1fr_1fr]">
@@ -94,21 +99,28 @@ export const FullscreenPlayer = ({
                 type="button"
                 onClick={onPreviousTrack}
                 aria-label="Previous track">
-                <SkipBack size={34} />
+                <UseAnimations animation={skipBack} size={34} strokeColor="currentColor" />
               </button>
               <button
                 className="no-drag inline-flex h-20 w-20 items-center justify-center rounded-full bg-on-surface text-background shadow-xl transition-transform hover:scale-105"
                 type="button"
                 onClick={onTogglePlay}
                 aria-label={isPlaying ? 'Pause' : 'Play'}>
-                {isPlaying ? <Pause size={34} /> : <Play size={34} className="ml-1 fill-current" />}
+                <UseAnimations
+                  key={isPlaying ? 'playing' : 'paused'}
+                  animation={playPause}
+                  size={34}
+                  strokeColor="currentColor"
+                  reverse={!isPlaying}
+                  wrapperStyle={{ pointerEvents: 'none' }}
+                />
               </button>
               <button
                 className="no-drag text-on-surface-variant transition-colors hover:text-on-surface"
                 type="button"
                 onClick={onNextTrack}
                 aria-label="Next track">
-                <SkipForward size={34} />
+                <UseAnimations animation={skipForward} size={34} strokeColor="currentColor" />
               </button>
               <button
                 className={`no-drag transition-colors ${
