@@ -75,18 +75,19 @@ export const BottomPlayer = ({
       <div className="flex items-center gap-3">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <button
-          className="group/cover no-drag relative isolate h-10 w-10 shrink-0 overflow-hidden rounded-xl shadow-sm outline-none transition-transform hover:scale-[1.02] focus-visible:ring-2 focus-visible:ring-primary/70"
+          className="bottom-cover-button group no-drag relative isolate h-10 w-10 shrink-0 overflow-hidden rounded-xl shadow-sm outline-none transition-all duration-300 ease-out hover:shadow-md focus-visible:ring-2 focus-visible:ring-primary/70"
           type="button"
           aria-label="Open fullscreen player"
           onClick={onOpenFullscreen}>
           <img
             src={currentTrack?.artworkDataUrl ?? placeholderArtwork}
             alt={currentTrack?.title ?? 'No track selected'}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out"
           />
-          <span className="pointer-events-none absolute inset-0 flex items-center justify-center gap-1 rounded-xl bg-black/35 text-[10px] font-semibold tracking-wide text-white opacity-0 transition-opacity duration-200 group-hover/cover:opacity-100 group-focus-visible/cover:opacity-100">
-            <UseAnimations animation={maximizeMinimize} size={11} strokeColor="currentColor" />
-            Full
+          <span className="bottom-cover-overlay pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl text-white">
+            <span className="bottom-cover-overlay-icon inline-flex items-center justify-center">
+              <UseAnimations animation={maximizeMinimize} size={24} strokeColor="currentColor" />
+            </span>
           </span>
         </button>
         <div className="min-w-0">

@@ -51,20 +51,20 @@ body {
   height: 100%;
 }
 
-.theme-transition,
-.theme-transition *,
-.theme-transition *::before,
-.theme-transition *::after {
+:where(.theme-transition),
+:where(.theme-transition *),
+:where(.theme-transition *::before),
+:where(.theme-transition *::after) {
   transition-property: background-color, color, border-color, box-shadow, fill, stroke, backdrop-filter;
   transition-duration: 260ms;
   transition-timing-function: ease-in-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .theme-transition,
-  .theme-transition *,
-  .theme-transition *::before,
-  .theme-transition *::after {
+  :where(.theme-transition),
+  :where(.theme-transition *),
+  :where(.theme-transition *::before),
+  :where(.theme-transition *::after) {
     transition-duration: 0ms;
   }
 }
@@ -75,6 +75,24 @@ body {
 
 .no-drag {
   -webkit-app-region: no-drag;
+}
+
+.bottom-cover-overlay {
+  background-color: rgb(0 0 0 / 0);
+  transition: background-color 280ms ease-out !important;
+}
+
+.bottom-cover-overlay-icon {
+  opacity: 0;
+  transition: opacity 200ms ease-out !important;
+}
+
+.bottom-cover-button:hover .bottom-cover-overlay {
+  background-color: rgb(0 0 0 / 0.35);
+}
+
+.bottom-cover-button:hover .bottom-cover-overlay-icon {
+  opacity: 1;
 }
 
 input[type='range'] {
