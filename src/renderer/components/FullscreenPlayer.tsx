@@ -2,11 +2,11 @@ import React from 'react';
 import { Repeat, Shuffle } from 'lucide-react';
 import UseAnimations from 'react-useanimations';
 import arrowDown from 'react-useanimations/lib/arrowDown';
-import playPause from 'react-useanimations/lib/playPause';
 import skipBack from 'react-useanimations/lib/skipBack';
 import skipForward from 'react-useanimations/lib/skipForward';
 import { RepeatMode, Track } from '../../shared/types';
 import { formatDuration } from '../utils/format';
+import { PlayPauseGlyph } from './PlayPauseGlyph';
 
 type FullscreenPlayerProps = {
   currentTrack: Track | null;
@@ -101,20 +101,13 @@ export const FullscreenPlayer = ({
                 aria-label="Previous track">
                 <UseAnimations animation={skipBack} size={34} strokeColor="currentColor" />
               </button>
-              <button
-                className="no-drag inline-flex h-20 w-20 items-center justify-center rounded-full bg-on-surface text-background shadow-xl transition-transform hover:scale-105"
-                type="button"
-                onClick={onTogglePlay}
-                aria-label={isPlaying ? 'Pause' : 'Play'}>
-                <UseAnimations
-                  key={isPlaying ? 'playing' : 'paused'}
-                  animation={playPause}
-                  size={34}
-                  strokeColor="currentColor"
-                  reverse={!isPlaying}
-                  wrapperStyle={{ pointerEvents: 'none' }}
-                />
-              </button>
+              <PlayPauseGlyph
+                isPlaying={isPlaying}
+                size={34}
+                ariaLabel={isPlaying ? 'Pause' : 'Play'}
+                buttonClassName="no-drag inline-flex h-20 w-20 items-center justify-center rounded-full bg-on-surface text-background shadow-xl"
+                onToggle={onTogglePlay}
+              />
               <button
                 className="no-drag text-on-surface-variant transition-colors hover:text-on-surface"
                 type="button"

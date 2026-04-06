@@ -6,12 +6,12 @@ import {
 } from 'lucide-react';
 import UseAnimations from 'react-useanimations';
 import maximizeMinimize from 'react-useanimations/lib/maximizeMinimize';
-import playPause from 'react-useanimations/lib/playPause';
 import skipBack from 'react-useanimations/lib/skipBack';
 import skipForward from 'react-useanimations/lib/skipForward';
 import volumeIcon from 'react-useanimations/lib/volume';
 import { RepeatMode, Track } from '../../shared/types';
 import { formatDuration } from '../utils/format';
+import { PlayPauseGlyph } from './PlayPauseGlyph';
 
 type BottomPlayerProps = {
   currentTrack: Track | null;
@@ -107,20 +107,13 @@ export const BottomPlayer = ({
           <button className={controlClass} type="button" aria-label="Previous track" onClick={onPreviousTrack}>
             <UseAnimations animation={skipBack} size={20} strokeColor="currentColor" />
           </button>
-          <button
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-on-surface text-background transition-transform hover:scale-105"
-            type="button"
-            aria-label={isPlaying ? 'Pause' : 'Play'}
-            onClick={onTogglePlay}>
-            <UseAnimations
-                key={isPlaying ? 'playing' : 'paused'}
-                animation={playPause}
-                size={18}
-                strokeColor="currentColor"
-                reverse={!isPlaying}
-                wrapperStyle={{ pointerEvents: 'none' }}
-              />
-            </button>
+          <PlayPauseGlyph
+            isPlaying={isPlaying}
+            size={18}
+            ariaLabel={isPlaying ? 'Pause' : 'Play'}
+            buttonClassName="inline-flex h-9 w-9 items-center justify-center rounded-full bg-on-surface text-background"
+            onToggle={onTogglePlay}
+          />
           <button className={controlClass} type="button" aria-label="Next track" onClick={onNextTrack}>
             <UseAnimations animation={skipForward} size={20} strokeColor="currentColor" />
           </button>
