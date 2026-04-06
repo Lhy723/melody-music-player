@@ -1,0 +1,117 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  overflow: hidden;
+  background: transparent;
+  font-family: 'Segoe UI', 'PingFang SC', sans-serif;
+}
+
+.app-shell {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 232px 1fr;
+}
+
+.sidebar {
+  height: 100%;
+  position: relative;
+  padding: 70px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sidebar-drag-zone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  -webkit-app-region: drag;
+}
+
+.sidebar-label,
+.content-label {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nav-item {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+}
+
+.nav-item-active {
+  font-weight: 600;
+}
+
+.content-glass {
+  height: 100%;
+  position: relative;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 72px 24px 24px;
+}
+
+.content-drag-zone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  -webkit-app-region: drag;
+}
+
+.floating-window-controls {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  -webkit-app-region: no-drag;
+}
+
+.window-control-button {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.content-body {
+  max-width: 760px;
+  padding: 24px;
+}
+
+.content-body h2 {
+  margin: 10px 0 14px;
+}
+
+.content-body p {
+  margin: 0;
+}
