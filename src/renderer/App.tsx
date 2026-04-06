@@ -512,23 +512,25 @@ export default function App(): React.JSX.Element {
         </>
       }
       bottomPlayer={
-        <BottomPlayer
-          currentTrack={player.currentTrack}
-          isPlaying={player.state.isPlaying}
-          currentTime={player.state.currentTime}
-          duration={player.state.duration}
-          volume={player.state.volume}
-          repeatMode={player.state.repeatMode}
-          shuffle={player.state.shuffle}
-          onTogglePlay={player.togglePlay}
-          onNextTrack={player.nextTrack}
-          onPreviousTrack={player.previousTrack}
-          onSeek={player.setCurrentTime}
-          onSetVolume={player.setVolume}
-          onCycleRepeatMode={player.cycleRepeatMode}
-          onToggleShuffle={player.toggleShuffle}
-          onOpenFullscreen={() => setIsFullscreen(true)}
-        />
+        isFullscreen ? null : (
+          <BottomPlayer
+            currentTrack={player.currentTrack}
+            isPlaying={player.state.isPlaying}
+            currentTime={player.state.currentTime}
+            duration={player.state.duration}
+            volume={player.state.volume}
+            repeatMode={player.state.repeatMode}
+            shuffle={player.state.shuffle}
+            onTogglePlay={player.togglePlay}
+            onNextTrack={player.nextTrack}
+            onPreviousTrack={player.previousTrack}
+            onSeek={player.setCurrentTime}
+            onSetVolume={player.setVolume}
+            onCycleRepeatMode={player.cycleRepeatMode}
+            onToggleShuffle={player.toggleShuffle}
+            onOpenFullscreen={() => setIsFullscreen(true)}
+          />
+        )
       }
       fullscreenOverlay={
         isFullscreen ? (

@@ -72,8 +72,8 @@ export const Sidebar = ({
 }: SidebarProps): React.JSX.Element => (
   <aside className="relative flex h-full flex-col border-r border-on-surface/12 bg-surface/45 p-4 backdrop-blur-3xl">
     <div className="app-drag-region absolute inset-x-0 top-0 h-12" />
-    <div className="mt-10 mb-6 px-2">
-      <p className="text-xs uppercase tracking-[0.18em] text-on-surface-variant">Melody</p>
+    <div className="mt-3 mb-5 px-2">
+      <p className="text-base font-bold uppercase tracking-[0.22em] text-on-surface-variant">Melody</p>
       <p className="mt-1 text-[11px] text-on-surface-variant">
         {trackCount} tracks · {playlistCount} playlists
       </p>

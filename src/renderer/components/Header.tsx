@@ -13,7 +13,7 @@ const controlButtonClass =
   'no-drag inline-flex h-8 w-8 items-center justify-center rounded-full bg-on-surface/10 text-on-surface-variant transition-colors hover:bg-on-surface/15 hover:text-on-surface';
 
 export const Header = ({ title, subtitle, resolvedTheme, onToggleTheme }: HeaderProps): React.JSX.Element => (
-  <header className="sticky top-0 z-30 flex items-center justify-between border-b border-on-surface/10 bg-background/70 px-8 py-4 backdrop-blur-xl lg:px-10">
+  <header className="frosted-header relative z-30 flex items-center justify-between px-8 py-4 lg:px-10">
     <div className="app-drag-region absolute inset-0 h-full" />
     <div className="relative z-10">
       <h1 className="text-3xl font-extrabold tracking-tight font-headline">{title}</h1>

@@ -5,5 +5,5 @@ type PageContainerProps = {
 };
 
 export const PageContainer = ({ children }: PageContainerProps): React.JSX.Element => (
-  <section className="px-8 pb-32 pt-6 lg:px-10">{children}</section>
+  <section className="px-8 pb-12 pt-6 lg:px-10">{children}</section>
 );

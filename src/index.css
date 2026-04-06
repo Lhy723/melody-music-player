@@ -62,3 +62,82 @@ body {
 input[type='range'] {
   cursor: pointer;
 }
+
+.frosted-header {
+  background: color-mix(in srgb, var(--color-background) 62%, transparent);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+}
+
+:root[data-theme='dark'] .frosted-header {
+  background: color-mix(in srgb, var(--color-background) 52%, transparent);
+  backdrop-filter: blur(16px) saturate(115%);
+  -webkit-backdrop-filter: blur(16px) saturate(115%);
+}
+
+@supports not (backdrop-filter: blur(2px)) {
+  .frosted-header {
+    background: color-mix(in srgb, var(--color-background) 86%, transparent);
+  }
+}
+
+.liquid-glass-bar {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-on-surface) 18%, transparent);
+  background:
+    linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--color-surface) 72%, transparent),
+      color-mix(in srgb, var(--color-surface) 28%, transparent)
+    );
+  box-shadow:
+    0 14px 36px color-mix(in srgb, var(--color-on-surface) 18%, transparent),
+    inset 0 1px 0 color-mix(in srgb, white 70%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--color-on-surface) 16%, transparent);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+}
+
+:root[data-theme='dark'] .liquid-glass-bar {
+  border: 1px solid color-mix(in srgb, white 18%, transparent);
+  background:
+    linear-gradient(
+      130deg,
+      color-mix(in srgb, var(--color-surface) 84%, transparent),
+      color-mix(in srgb, var(--color-surface) 58%, transparent)
+    );
+  box-shadow:
+    0 18px 40px color-mix(in srgb, black 52%, transparent),
+    inset 0 1px 0 color-mix(in srgb, white 28%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, black 44%, transparent);
+  backdrop-filter: blur(26px) saturate(145%);
+  -webkit-backdrop-filter: blur(26px) saturate(145%);
+}
+
+.liquid-glass-bar::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(95% 70% at 16% 0%, color-mix(in srgb, white 48%, transparent), transparent 56%),
+    radial-gradient(65% 48% at 94% 100%, color-mix(in srgb, var(--color-primary) 18%, transparent), transparent 66%);
+}
+
+:root[data-theme='dark'] .liquid-glass-bar::before {
+  background:
+    radial-gradient(92% 64% at 16% 0%, color-mix(in srgb, white 20%, transparent), transparent 58%),
+    radial-gradient(70% 52% at 96% 100%, color-mix(in srgb, var(--color-primary) 24%, transparent), transparent 68%);
+}
+
+@supports not (backdrop-filter: blur(2px)) {
+  .liquid-glass-bar {
+    background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  }
+
+  :root[data-theme='dark'] .liquid-glass-bar {
+    background: color-mix(in srgb, var(--color-surface) 90%, black 10%);
+  }
+}
