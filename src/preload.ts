@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import { IPC_CHANNELS } from './shared/ipc';
+import { IPC_CHANNELS, ScanProgressPayload } from './shared/ipc';
 import { Playlist } from './shared/types';
 
 const windowControls = {
@@ -15,6 +15,16 @@ const appApi = {
   getPlaylists: (): Promise<Playlist[]> => ipcRenderer.invoke(IPC_CHANNELS.getPlaylists),
   savePlaylists: (playlists: Playlist[]): Promise<void> =>
     ipcRenderer.invoke(IPC_CHANNELS.savePlaylists, playlists),
+  toggleDevTools: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.toggleDevTools),
+  onScanProgress: (handler: (payload: ScanProgressPayload) => void): (() => void) => {
+    const listener = (_event: unknown, payload: ScanProgressPayload): void => {
+      handler(payload);
+    };
+    ipcRenderer.on(IPC_CHANNELS.scanProgress, listener);
+    return (): void => {
+      ipcRenderer.removeListener(IPC_CHANNELS.scanProgress, listener);
+    };
+  },
 };
 
 contextBridge.exposeInMainWorld('windowControls', windowControls);

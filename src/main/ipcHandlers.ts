@@ -1,7 +1,8 @@
-import { dialog, ipcMain } from 'electron';
+import { BrowserWindow, dialog, ipcMain } from 'electron';
 import { scanMusicLibrary } from './libraryScanner';
 import { readStore, writeStore } from './store';
-import { IPC_CHANNELS } from '../shared/ipc';
+import { IPC_CHANNELS, ScanProgressPayload } from '../shared/ipc';
+import { createTrackSourceUrl, parseTrackSourcePath } from '../shared/media';
 import { sanitizePlaylists } from '../shared/playlist.service';
 import { Playlist } from '../shared/types';
 
@@ -42,7 +43,7 @@ export const registerAppIpcHandlers = (): void => {
 
   ipcMain.handle(
     IPC_CHANNELS.scanLibrary,
-    withSafeHandler(async () => {
+    withSafeHandler(async (event) => {
       const store = await readStore();
       const sourceFolder = store.settings.musicFolderPath;
 
@@ -50,11 +51,26 @@ export const registerAppIpcHandlers = (): void => {
         throw new Error('Please choose a music folder first.');
       }
 
-      const library = await scanMusicLibrary(sourceFolder);
-      store.library = library;
-      await writeStore(store);
+      const emitProgress = (payload: ScanProgressPayload): void => {
+        event.sender.send(IPC_CHANNELS.scanProgress, payload);
+      };
 
-      return library;
+      try {
+        const library = await scanMusicLibrary(sourceFolder, emitProgress, store.library.tracks);
+        store.library = library;
+        await writeStore(store);
+        return library;
+      } catch (error) {
+        emitProgress({
+          stage: 'failed',
+          processed: 0,
+          total: 0,
+          currentFile: null,
+          currentFileName: null,
+          message: error instanceof Error ? error.message : 'Scan failed.',
+        });
+        throw error;
+      }
     })
   );
 
@@ -64,6 +80,14 @@ export const registerAppIpcHandlers = (): void => {
       const store = await readStore();
       return {
         ...store.library,
+        tracks: store.library.tracks.map((track) => {
+          const resolvedSourcePath = track.sourcePath || parseTrackSourcePath(track.sourceUrl) || '';
+          return {
+            ...track,
+            sourcePath: resolvedSourcePath,
+            sourceUrl: resolvedSourcePath ? createTrackSourceUrl(resolvedSourcePath) : track.sourceUrl,
+          };
+        }),
         sourceFolder: store.settings.musicFolderPath ?? store.library.sourceFolder,
       };
     })
@@ -83,6 +107,17 @@ export const registerAppIpcHandlers = (): void => {
       const store = await readStore();
       store.playlists = sanitizePlaylists(playlists);
       await writeStore(store);
+    })
+  );
+
+  ipcMain.handle(
+    IPC_CHANNELS.toggleDevTools,
+    withSafeHandler(async (event): Promise<void> => {
+      const senderWindow = BrowserWindow.fromWebContents(event.sender);
+      if (!senderWindow) {
+        throw new Error('Unable to locate current window.');
+      }
+      senderWindow.webContents.toggleDevTools();
     })
   );
 };

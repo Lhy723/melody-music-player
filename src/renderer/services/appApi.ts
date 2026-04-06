@@ -7,6 +7,8 @@ const fallbackApi: AppApi = {
   getLibrarySnapshot: async () => createEmptyLibrarySnapshot(),
   getPlaylists: async () => [],
   savePlaylists: async () => undefined,
+  toggleDevTools: async () => undefined,
+  onScanProgress: () => () => undefined,
 };
 
 export const getAppApi = (): AppApi => {

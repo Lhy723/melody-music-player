@@ -20,6 +20,31 @@ export interface AudioPlayerController {
 }
 
 const repeatOrder: RepeatMode[] = ['off', 'all', 'one'];
+const mediaErrorCodeMap: Record<number, string> = {
+  1: 'aborted',
+  2: 'network',
+  3: 'decode',
+  4: 'not_supported',
+};
+
+const formatMediaError = (error: MediaError | null): string | null => {
+  if (!error) {
+    return null;
+  }
+
+  const mappedCode = mediaErrorCodeMap[error.code] ?? `unknown(${error.code})`;
+  const detail = error.message?.trim();
+  return detail ? `${mappedCode}: ${detail}` : mappedCode;
+};
+
+const formatPlaybackError = (error: unknown, mediaError: MediaError | null): string => {
+  const message = error instanceof Error ? error.message : '';
+  const mediaMessage = formatMediaError(mediaError);
+  const details = [message, mediaMessage].filter(Boolean).join(' | ');
+  return details
+    ? `Unable to start playback. ${details}`
+    : 'Unable to start playback.';
+};
 
 export const useAudioPlayer = (tracksById: TrackMap): AudioPlayerController => {
   const [state, dispatch] = useReducer(playerReducer, initialPlayerState);
@@ -47,7 +72,7 @@ export const useAudioPlayer = (tracksById: TrackMap): AudioPlayerController => {
     };
 
     const handleError = (): void => {
-      setPlaybackError('Playback failed for this track.');
+      setPlaybackError(formatPlaybackError(null, audio.error));
       dispatch({ type: 'set-playing', isPlaying: false });
     };
 
@@ -83,7 +108,8 @@ export const useAudioPlayer = (tracksById: TrackMap): AudioPlayerController => {
       return;
     }
 
-    if (audio.src !== currentTrack.sourceUrl) {
+    const preferredUrl = currentTrack.sourceUrl;
+    if (audio.src !== preferredUrl) {
       audio.src = currentTrack.sourceUrl;
       audio.load();
     }
@@ -99,10 +125,20 @@ export const useAudioPlayer = (tracksById: TrackMap): AudioPlayerController => {
     }
 
     if (state.isPlaying) {
-      audio.play().catch(() => {
-        setPlaybackError('Unable to start playback.');
-        dispatch({ type: 'set-playing', isPlaying: false });
-      });
+      const tryPlay = async (): Promise<void> => {
+        try {
+          await audio.play();
+          setPlaybackError(null);
+          return;
+        } catch (error) {
+          const baseMessage = formatPlaybackError(error, audio.error);
+          const sourceMessage = audio.currentSrc || audio.src;
+          const withSource = sourceMessage ? `${baseMessage} | src=${sourceMessage}` : baseMessage;
+          setPlaybackError(withSource);
+          dispatch({ type: 'set-playing', isPlaying: false });
+        }
+      };
+      void tryPlay();
       return;
     }
 

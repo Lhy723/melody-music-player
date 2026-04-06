@@ -11,6 +11,8 @@ export interface TrackMetadataInput {
   album?: string;
   durationSec?: number;
   artworkDataUrl?: string;
+  sourceMtimeMs?: number;
+  sourceSizeBytes?: number;
 }
 
 const normalizeText = (value: string | undefined): string => (value ?? '').trim();
@@ -34,6 +36,8 @@ export const mapMetadataToTrack = (input: TrackMetadataInput): Track => {
     sourceUrl: input.fileUrl,
     format: input.format.toLowerCase(),
     artworkDataUrl: input.artworkDataUrl,
+    sourceMtimeMs: input.sourceMtimeMs,
+    sourceSizeBytes: input.sourceSizeBytes,
   };
 };
 

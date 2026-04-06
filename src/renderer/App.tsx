@@ -9,8 +9,11 @@ import { HomePage } from './pages/HomePage';
 import { PlaylistsPage } from './pages/PlaylistsPage';
 import { SearchPage } from './pages/SearchPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { SongsPage } from './pages/SongsPage';
 import { useAudioPlayer } from './player/useAudioPlayer';
 import { getAppApi } from './services/appApi';
+import { useThemeMode } from './theme/useThemeMode';
+import { ScanProgressPayload } from '../shared/ipc';
 import {
   addTrackToPlaylist,
   createPlaylist,
@@ -40,8 +43,41 @@ const underConstructionPages = new Set<AppPage>([
   'recently-added',
   'artists',
   'albums',
-  'songs',
 ]);
+const DEV_OPTIONS_STORAGE_KEY = 'melody.settings.developer-options';
+
+const formatScannedAt = (value: string | null): string | null => {
+  if (!value) {
+    return null;
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+
+  return date.toLocaleString();
+};
+
+const getInitialDeveloperOptionsEnabled = (): boolean =>
+  window.localStorage.getItem(DEV_OPTIONS_STORAGE_KEY) === 'true';
+
+const copyTextToClipboard = async (text: string): Promise<void> => {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+
+  const fallbackTextArea = document.createElement('textarea');
+  fallbackTextArea.value = text;
+  fallbackTextArea.style.position = 'fixed';
+  fallbackTextArea.style.opacity = '0';
+  document.body.appendChild(fallbackTextArea);
+  fallbackTextArea.focus();
+  fallbackTextArea.select();
+  document.execCommand('copy');
+  document.body.removeChild(fallbackTextArea);
+};
 
 export default function App(): React.JSX.Element {
   const appApi = useMemo(() => getAppApi(), []);
@@ -52,7 +88,22 @@ export default function App(): React.JSX.Element {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isWorking, setIsWorking] = useState(false);
+  const [isPickingFolder, setIsPickingFolder] = useState(false);
+  const [isScanningLibrary, setIsScanningLibrary] = useState(false);
+  const [scanProgress, setScanProgress] = useState<ScanProgressPayload>({
+    stage: 'discovering',
+    processed: 0,
+    total: 0,
+    currentFile: null,
+    currentFileName: null,
+    message: '',
+  });
+  const [developerOptionsEnabled, setDeveloperOptionsEnabled] = useState<boolean>(
+    getInitialDeveloperOptionsEnabled
+  );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const { themeMode, resolvedTheme, setThemeMode, toggleThemeMode } = useThemeMode();
 
   const tracksById = useMemo(() => {
     const map = new Map<string, (typeof library.tracks)[number]>();
@@ -98,6 +149,20 @@ export default function App(): React.JSX.Element {
     setSelectedPlaylistId(null);
   }, [playlists, selectedPlaylistId]);
 
+  useEffect(() => {
+    const unsubscribe = appApi.onScanProgress((payload) => {
+      setScanProgress(payload);
+      if (payload.stage === 'failed') {
+        setStatusMessage(`Scan failed: ${payload.message}`);
+        return;
+      }
+      setStatusMessage(payload.message);
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, [appApi]);
+
   const persistPlaylists = useCallback(
     async (nextPlaylists: Playlist[]): Promise<void> => {
       setPlaylists(nextPlaylists);
@@ -120,22 +185,58 @@ export default function App(): React.JSX.Element {
   }, []);
 
   const handlePickMusicFolder = useCallback(async (): Promise<void> => {
-    await runWorkingAction(async () => {
+    setIsPickingFolder(true);
+    setErrorMessage(null);
+    try {
       const selectedPath = await appApi.pickMusicFolder();
       if (!selectedPath) {
+        setStatusMessage('Folder selection canceled.');
         return;
       }
-      const snapshot = await appApi.scanLibrary();
-      setLibrary(snapshot);
-    });
-  }, [appApi, runWorkingAction]);
+      setLibrary((prev) => ({
+        ...prev,
+        sourceFolder: selectedPath,
+      }));
+      setStatusMessage('Folder selected. Click "Rescan Library" to load tracks.');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to select music folder.';
+      setErrorMessage(message);
+      setStatusMessage('Folder selection failed.');
+    } finally {
+      setIsPickingFolder(false);
+    }
+  }, [appApi]);
 
   const handleScanLibrary = useCallback(async (): Promise<void> => {
-    await runWorkingAction(async () => {
+    if (!library.sourceFolder) {
+      setErrorMessage('Please choose a music folder first.');
+      setStatusMessage('Scan skipped: no folder selected.');
+      return;
+    }
+
+    setIsScanningLibrary(true);
+    setErrorMessage(null);
+    setScanProgress({
+      stage: 'discovering',
+      processed: 0,
+      total: 0,
+      currentFile: null,
+      currentFileName: null,
+      message: 'Preparing scan...',
+    });
+    setStatusMessage('Scanning library, please wait...');
+    try {
       const snapshot = await appApi.scanLibrary();
       setLibrary(snapshot);
-    });
-  }, [appApi, runWorkingAction]);
+      setStatusMessage(`Scan completed: ${snapshot.tracks.length} tracks found.`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to scan music library.';
+      setErrorMessage(message);
+      setStatusMessage('Scan failed. Please check the selected folder and try again.');
+    } finally {
+      setIsScanningLibrary(false);
+    }
+  }, [appApi, library.sourceFolder]);
 
   const handleCreatePlaylist = useCallback(
     async (name: string): Promise<void> => {
@@ -194,6 +295,109 @@ export default function App(): React.JSX.Element {
 
   const pageTitle = pageTitleMap[currentPage];
   const subtitle = `${library.tracks.length} tracks · ${library.albums.length} albums · ${library.artists.length} artists`;
+  const debugSnapshot = useMemo(() => {
+    const currentTrack = player.currentTrack;
+    return JSON.stringify(
+      {
+        generatedAt: new Date().toISOString(),
+        app: {
+          page: currentPage,
+          isLoading,
+          isWorking,
+          isPickingFolder,
+          isScanningLibrary,
+          themeMode,
+          resolvedTheme,
+          developerOptionsEnabled,
+        },
+        library: {
+          sourceFolder: library.sourceFolder,
+          scannedAt: library.scannedAt,
+          trackCount: library.tracks.length,
+          albumCount: library.albums.length,
+          artistCount: library.artists.length,
+          scanProgress,
+        },
+        playlists: {
+          count: playlists.length,
+          selectedPlaylistId,
+        },
+        player: {
+          currentTrackId: currentTrack?.id ?? null,
+          currentTrackTitle: currentTrack?.title ?? null,
+          currentTrackSourceUrl: currentTrack?.sourceUrl ?? null,
+          currentTrackSourcePath: currentTrack?.sourcePath ?? null,
+          isPlaying: player.state.isPlaying,
+          currentTime: player.state.currentTime,
+          duration: player.state.duration,
+          volume: player.state.volume,
+          repeatMode: player.state.repeatMode,
+          shuffle: player.state.shuffle,
+          playbackError: player.playbackError,
+          queueLength: player.state.queueTrackIds.length,
+          queueHead: player.state.queueTrackIds.slice(0, 12),
+        },
+        runtime: {
+          userAgent: navigator.userAgent,
+          language: navigator.language,
+          platform: navigator.platform,
+        },
+      },
+      null,
+      2
+    );
+  }, [
+    currentPage,
+    developerOptionsEnabled,
+    isLoading,
+    isPickingFolder,
+    isScanningLibrary,
+    isWorking,
+    library.albums.length,
+    library.artists.length,
+    library.scannedAt,
+    library.sourceFolder,
+    library.tracks.length,
+    scanProgress,
+    player.currentTrack,
+    player.state.currentTime,
+    player.state.duration,
+    player.state.isPlaying,
+    player.state.queueTrackIds,
+    player.state.repeatMode,
+    player.state.shuffle,
+    player.state.volume,
+    player.playbackError,
+    playlists.length,
+    resolvedTheme,
+    selectedPlaylistId,
+    themeMode,
+  ]);
+
+  const handleDeveloperOptionsEnabledChange = useCallback((enabled: boolean): void => {
+    setDeveloperOptionsEnabled(enabled);
+    window.localStorage.setItem(DEV_OPTIONS_STORAGE_KEY, enabled ? 'true' : 'false');
+    setStatusMessage(`Developer options ${enabled ? 'enabled' : 'disabled'}.`);
+  }, []);
+
+  const handleCopyDebugSnapshot = useCallback(async (): Promise<void> => {
+    try {
+      await copyTextToClipboard(debugSnapshot);
+      setStatusMessage('Debug snapshot copied to clipboard.');
+    } catch {
+      setErrorMessage('Failed to copy debug snapshot.');
+    }
+  }, [debugSnapshot]);
+
+  const handleToggleDevTools = useCallback(async (): Promise<void> => {
+    try {
+      await appApi.toggleDevTools();
+      setStatusMessage('DevTools toggled.');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to toggle DevTools.';
+      setErrorMessage(message);
+    }
+  }, [appApi]);
 
   const renderMainContent = (): React.JSX.Element => {
     if (isLoading) {
@@ -229,6 +433,15 @@ export default function App(): React.JSX.Element {
       );
     }
 
+    if (currentPage === 'songs') {
+      return (
+        <SongsPage
+          tracks={library.tracks}
+          onPlayTrack={(trackId, queueTrackIds) => player.playTrack(trackId, queueTrackIds)}
+        />
+      );
+    }
+
     if (currentPage === 'playlists') {
       return (
         <PlaylistsPage
@@ -253,10 +466,24 @@ export default function App(): React.JSX.Element {
         albumCount={library.albums.length}
         artistCount={library.artists.length}
         isWorking={isWorking}
+        isPickingFolder={isPickingFolder}
+        isScanningLibrary={isScanningLibrary}
+        scanProcessed={scanProgress.processed}
+        scanTotal={scanProgress.total}
+        scanCurrentFileName={scanProgress.currentFileName}
+        statusMessage={statusMessage}
+        lastScannedAt={formatScannedAt(library.scannedAt)}
         volume={player.state.volume}
+        themeMode={themeMode}
+        developerOptionsEnabled={developerOptionsEnabled}
+        debugSnapshot={debugSnapshot}
         onPickMusicFolder={handlePickMusicFolder}
         onScanLibrary={handleScanLibrary}
         onSetVolume={player.setVolume}
+        onThemeModeChange={setThemeMode}
+        onDeveloperOptionsEnabledChange={handleDeveloperOptionsEnabledChange}
+        onCopyDebugSnapshot={handleCopyDebugSnapshot}
+        onToggleDevTools={handleToggleDevTools}
       />
     );
   };
@@ -273,7 +500,7 @@ export default function App(): React.JSX.Element {
           playlistCount={playlists.length}
         />
       }
-      header={<Header title={pageTitle} subtitle={subtitle} />}
+      header={<Header title={pageTitle} subtitle={subtitle} resolvedTheme={resolvedTheme} onToggleTheme={toggleThemeMode} />}
       content={
         <>
           {currentError ? (

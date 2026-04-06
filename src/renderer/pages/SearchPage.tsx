@@ -33,7 +33,7 @@ export const SearchPage = ({ tracks, onPlayTrack }: SearchPageProps): React.JSX.
         <div className="relative">
           <Search size={20} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant" />
           <input
-            className="no-drag w-full rounded-full border border-black/10 bg-white/85 py-4 pl-12 pr-4 text-sm outline-none ring-primary/35 transition focus:ring-2"
+            className="no-drag w-full rounded-full border border-on-surface/12 bg-surface/90 py-4 pl-12 pr-4 text-sm outline-none ring-primary/35 transition focus:ring-2"
             type="text"
             value={query}
             onChange={(event) => setQuery(event.target.value)}

@@ -63,7 +63,7 @@ export const BottomPlayer = ({
   onToggleShuffle,
   onOpenFullscreen,
 }: BottomPlayerProps): React.JSX.Element => (
-  <div className="no-drag absolute inset-x-6 bottom-6 z-40 rounded-full border border-white/60 bg-white/75 px-5 py-3 shadow-xl backdrop-blur-3xl">
+  <div className="no-drag absolute inset-x-6 bottom-6 z-40 rounded-full border border-on-surface/12 bg-surface/80 px-5 py-3 shadow-xl backdrop-blur-3xl">
     <div className="flex items-center gap-4">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <img
@@ -77,7 +77,7 @@ export const BottomPlayer = ({
         </div>
       </div>
 
-      <div className="flex min-w-[320px] flex-col items-center gap-2">
+      <div className="flex w-[360px] shrink-0 flex-col items-center gap-2">
         <div className="flex items-center gap-4">
           <button
             className={`${controlClass} ${shuffle ? 'text-primary' : ''}`}
@@ -109,10 +109,10 @@ export const BottomPlayer = ({
             <Repeat size={18} />
           </button>
         </div>
-        <div className="flex w-full items-center gap-2 text-[11px] text-on-surface-variant">
-          <span>{formatDuration(currentTime)}</span>
+        <div className="mt-0.5 flex w-[280px] items-center justify-center gap-2 text-[11px] text-on-surface-variant">
+          <span className="w-10 text-right">{formatDuration(currentTime)}</span>
           <input
-            className="accent-primary"
+            className="w-full accent-primary"
             type="range"
             min={0}
             max={Math.max(duration, 1)}
@@ -120,7 +120,7 @@ export const BottomPlayer = ({
             value={Math.min(currentTime, Math.max(duration, 1))}
             onChange={(event) => onSeek(Number(event.target.value))}
           />
-          <span>{formatDuration(duration)}</span>
+          <span className="w-10">{formatDuration(duration)}</span>
         </div>
       </div>
 

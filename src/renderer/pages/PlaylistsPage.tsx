@@ -80,18 +80,18 @@ export const PlaylistsPage = ({
   return (
     <PageContainer>
       <div className="grid gap-6 xl:grid-cols-[320px_1fr]">
-        <aside className="space-y-4 rounded-2xl border border-black/10 bg-white/70 p-4 backdrop-blur-xl">
+        <aside className="space-y-4 rounded-2xl border border-on-surface/12 bg-surface/75 p-4 backdrop-blur-xl">
           <h2 className="text-lg font-bold font-headline">Your Playlists</h2>
           <div className="flex gap-2">
             <input
-              className="no-drag flex-1 rounded-xl border border-black/10 bg-white/85 px-3 py-2 text-sm outline-none ring-primary/30 focus:ring-2"
+              className="no-drag flex-1 rounded-xl border border-on-surface/12 bg-surface/90 px-3 py-2 text-sm outline-none ring-primary/30 focus:ring-2"
               type="text"
               value={newPlaylistName}
               onChange={(event) => setNewPlaylistName(event.target.value)}
               placeholder="New playlist name"
             />
             <button
-              className="no-drag inline-flex h-10 w-10 items-center justify-center rounded-xl bg-on-surface text-white transition-colors hover:bg-black"
+              className="no-drag inline-flex h-10 w-10 items-center justify-center rounded-xl bg-on-surface text-background transition-colors hover:bg-on-surface/90"
               type="button"
               disabled={isBusy}
               onClick={handleCreatePlaylist}
@@ -106,7 +106,7 @@ export const PlaylistsPage = ({
                 className={`no-drag w-full rounded-xl px-3 py-2 text-left text-sm transition-colors ${
                   playlist.id === selectedPlaylistId
                     ? 'bg-on-surface text-white'
-                    : 'bg-black/5 text-on-surface hover:bg-black/10'
+                    : 'bg-on-surface/8 text-on-surface hover:bg-on-surface/12'
                 }`}
                 type="button"
                 onClick={() => onSelectPlaylist(playlist.id)}>
@@ -117,12 +117,12 @@ export const PlaylistsPage = ({
               </button>
             ))}
             {playlists.length === 0 ? (
-              <p className="rounded-xl bg-black/5 px-3 py-2 text-sm text-on-surface-variant">No playlists yet.</p>
+              <p className="rounded-xl bg-on-surface/8 px-3 py-2 text-sm text-on-surface-variant">No playlists yet.</p>
             ) : null}
           </div>
         </aside>
 
-        <section className="space-y-4 rounded-2xl border border-black/10 bg-white/70 p-4 backdrop-blur-xl">
+        <section className="space-y-4 rounded-2xl border border-on-surface/12 bg-surface/75 p-4 backdrop-blur-xl">
           {!selectedPlaylist ? (
             <div className="flex h-full min-h-[320px] items-center justify-center text-on-surface-variant">
               Select or create a playlist
@@ -132,14 +132,14 @@ export const PlaylistsPage = ({
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="mr-auto text-xl font-bold font-headline">{selectedPlaylist.name}</h3>
                 <input
-                  className="no-drag rounded-lg border border-black/10 bg-white/85 px-3 py-2 text-sm outline-none ring-primary/30 focus:ring-2"
+                  className="no-drag rounded-lg border border-on-surface/12 bg-surface/90 px-3 py-2 text-sm outline-none ring-primary/30 focus:ring-2"
                   type="text"
                   value={renameValue}
                   onChange={(event) => setRenameValue(event.target.value)}
                   placeholder="Rename playlist"
                 />
                 <button
-                  className="no-drag rounded-lg bg-black/10 px-3 py-2 text-sm font-medium transition-colors hover:bg-black/15"
+                  className="no-drag rounded-lg bg-on-surface/10 px-3 py-2 text-sm font-medium transition-colors hover:bg-on-surface/15"
                   type="button"
                   disabled={isBusy}
                   onClick={handleRenamePlaylist}>
@@ -162,7 +162,7 @@ export const PlaylistsPage = ({
                   </h4>
                   <div className="max-h-[380px] space-y-2 overflow-y-auto pr-1 custom-scrollbar">
                     {selectedTracks.map((track) => (
-                      <div key={track.id} className="rounded-xl border border-black/10 bg-white/75 px-3 py-2">
+                      <div key={track.id} className="rounded-xl border border-on-surface/12 bg-surface/75 px-3 py-2">
                         <div className="flex items-center gap-2">
                           <button
                             className="no-drag flex-1 text-left"
@@ -179,7 +179,7 @@ export const PlaylistsPage = ({
                             </p>
                           </button>
                           <button
-                            className="no-drag rounded-md bg-black/10 px-2 py-1 text-xs font-medium transition-colors hover:bg-black/15"
+                            className="no-drag rounded-md bg-on-surface/10 px-2 py-1 text-xs font-medium transition-colors hover:bg-on-surface/15"
                             type="button"
                             onClick={() => onRemoveTrackFromPlaylist(selectedPlaylist.id, track.id)}>
                             Remove
@@ -188,7 +188,7 @@ export const PlaylistsPage = ({
                       </div>
                     ))}
                     {selectedTracks.length === 0 ? (
-                      <p className="rounded-xl bg-black/5 px-3 py-2 text-sm text-on-surface-variant">
+                      <p className="rounded-xl bg-on-surface/8 px-3 py-2 text-sm text-on-surface-variant">
                         No tracks in this playlist yet.
                       </p>
                     ) : null}
@@ -201,7 +201,7 @@ export const PlaylistsPage = ({
                   </h4>
                   <div className="max-h-[380px] space-y-2 overflow-y-auto pr-1 custom-scrollbar">
                     {tracks.map((track) => (
-                      <div key={track.id} className="rounded-xl border border-black/10 bg-white/75 px-3 py-2">
+                      <div key={track.id} className="rounded-xl border border-on-surface/12 bg-surface/75 px-3 py-2">
                         <div className="flex items-center gap-2">
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-semibold">{track.title}</p>
@@ -210,7 +210,7 @@ export const PlaylistsPage = ({
                             </p>
                           </div>
                           <button
-                            className="no-drag rounded-md bg-on-surface px-2 py-1 text-xs font-medium text-white transition-colors hover:bg-black"
+                            className="no-drag rounded-md bg-on-surface px-2 py-1 text-xs font-medium text-background transition-colors hover:bg-on-surface/90"
                             type="button"
                             onClick={() => onAddTrackToPlaylist(selectedPlaylist.id, track.id)}>
                             Add
@@ -219,7 +219,7 @@ export const PlaylistsPage = ({
                       </div>
                     ))}
                     {tracks.length === 0 ? (
-                      <p className="rounded-xl bg-black/5 px-3 py-2 text-sm text-on-surface-variant">
+                      <p className="rounded-xl bg-on-surface/8 px-3 py-2 text-sm text-on-surface-variant">
                         Scan your library to add tracks.
                       </p>
                     ) : null}

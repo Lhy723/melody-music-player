@@ -10,6 +10,8 @@ export interface Track {
   sourceUrl: string;
   format: string;
   artworkDataUrl?: string;
+  sourceMtimeMs?: number;
+  sourceSizeBytes?: number;
 }
 
 export interface Album {

@@ -30,7 +30,7 @@ export const TrackSection = ({
       {tracks.map((track) => (
         <article
           key={track.id}
-          className="group rounded-2xl border border-black/5 bg-white/70 p-3 shadow-sm transition-transform hover:-translate-y-0.5">
+          className="group rounded-2xl border border-on-surface/12 bg-surface/75 p-3 shadow-sm transition-transform hover:-translate-y-0.5">
           <div className="relative mb-3 overflow-hidden rounded-xl">
             <img
               src={track.artworkDataUrl ?? placeholderArtwork}
@@ -38,7 +38,7 @@ export const TrackSection = ({
               className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
             <button
-              className="no-drag absolute bottom-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/75 text-white opacity-0 transition-opacity group-hover:opacity-100"
+              className="no-drag absolute bottom-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-on-surface/80 text-background opacity-0 transition-opacity group-hover:opacity-100"
               type="button"
               onClick={() => onPlayTrack(track.id)}
               aria-label={`Play ${track.title}`}>

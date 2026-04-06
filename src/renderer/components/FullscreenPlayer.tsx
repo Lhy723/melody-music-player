@@ -38,16 +38,14 @@ export const FullscreenPlayer = ({
   onToggleShuffle,
 }: FullscreenPlayerProps): React.JSX.Element => (
   <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-xl">
-    <div className="mx-auto flex h-full w-full max-w-6xl flex-col px-6 py-6 lg:px-10">
-      <div className="flex items-center justify-between">
-        <button
-          className="no-drag inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/10 text-on-surface transition-colors hover:bg-black/15"
-          type="button"
-          aria-label="Close fullscreen player"
-          onClick={onClose}>
-          <ChevronDown size={22} />
-        </button>
-      </div>
+    <div className="relative mx-auto flex h-full w-full max-w-6xl flex-col px-6 py-6 lg:px-10">
+      <button
+        className="no-drag absolute left-6 top-6 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full bg-on-surface/12 text-on-surface transition-colors hover:bg-on-surface/18 lg:left-10"
+        type="button"
+        aria-label="Close fullscreen player"
+        onClick={onClose}>
+        <ChevronDown size={22} />
+      </button>
 
       <div className="mx-auto grid h-full w-full max-w-5xl place-items-center gap-8 lg:grid-cols-[1fr_1fr]">
         <img

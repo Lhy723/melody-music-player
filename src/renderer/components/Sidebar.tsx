@@ -43,10 +43,10 @@ const libraryItems: NavItem[] = [
 const playlistItems: NavItem[] = [{ id: 'playlists', label: 'All Playlists', icon: ListMusic }];
 
 const navItemClass = (active: boolean): string =>
-  `flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors no-drag ${
+  `no-drag flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors ${
     active
-      ? 'bg-black/10 text-on-surface font-semibold'
-      : 'text-on-surface-variant hover:bg-black/10 hover:text-on-surface'
+      ? 'bg-on-surface/12 text-on-surface font-semibold'
+      : 'text-on-surface-variant hover:bg-on-surface/10 hover:text-on-surface'
   }`;
 
 const renderNavGroup = (
@@ -70,7 +70,7 @@ export const Sidebar = ({
   trackCount,
   playlistCount,
 }: SidebarProps): React.JSX.Element => (
-  <aside className="relative flex h-full flex-col border-r border-white/40 bg-white/45 p-4 backdrop-blur-3xl">
+  <aside className="relative flex h-full flex-col border-r border-on-surface/12 bg-surface/45 p-4 backdrop-blur-3xl">
     <div className="app-drag-region absolute inset-x-0 top-0 h-12" />
     <div className="mt-10 mb-6 px-2">
       <p className="text-xs uppercase tracking-[0.18em] text-on-surface-variant">Melody</p>
@@ -95,7 +95,7 @@ export const Sidebar = ({
       {renderNavGroup(playlistItems, currentPage, onNavigate)}
     </div>
 
-    <div className="mt-auto border-t border-black/10 pt-4">
+    <div className="mt-auto border-t border-on-surface/12 pt-4">
       <button
         className={navItemClass(currentPage === 'settings')}
         type="button"

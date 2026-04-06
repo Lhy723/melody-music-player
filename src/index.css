@@ -7,8 +7,18 @@
   --color-on-surface: #1f252f;
   --color-on-surface-variant: #687280;
   --color-background: #eef1f7;
+  --color-surface: #ffffff;
   --font-headline: "Plus Jakarta Sans", "Segoe UI", sans-serif;
   --font-body: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+}
+
+:root[data-theme='dark'] {
+  --color-primary: #ff4d8c;
+  --color-primary-soft: #ff78ab;
+  --color-on-surface: #e8eef8;
+  --color-on-surface-variant: #9ca9bb;
+  --color-background: #0f141d;
+  --color-surface: #1a2230;
 }
 
 @utility custom-scrollbar {
@@ -19,7 +29,7 @@
 
   &::-webkit-scrollbar-thumb {
     border-radius: 999px;
-    background-color: rgba(31, 37, 47, 0.22);
+    background-color: color-mix(in srgb, var(--color-on-surface) 22%, transparent);
   }
 }
 
@@ -33,7 +43,8 @@ body {
   overflow: hidden;
   font-family: var(--font-body);
   color: var(--color-on-surface);
-  background: transparent;
+  background: var(--color-background);
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 #root {
