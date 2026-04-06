@@ -20,11 +20,32 @@ export interface AudioPlayerController {
 }
 
 const repeatOrder: RepeatMode[] = ['off', 'all', 'one'];
+const PLAYER_VOLUME_STORAGE_KEY = 'melody.player.volume';
 const mediaErrorCodeMap: Record<number, string> = {
   1: 'aborted',
   2: 'network',
   3: 'decode',
   4: 'not_supported',
+};
+
+const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
+
+const readPersistedVolume = (): number => {
+  try {
+    const rawValue = window.localStorage.getItem(PLAYER_VOLUME_STORAGE_KEY);
+    if (rawValue === null) {
+      return initialPlayerState.volume;
+    }
+
+    const parsedValue = Number(rawValue);
+    if (!Number.isFinite(parsedValue)) {
+      return initialPlayerState.volume;
+    }
+
+    return clamp(parsedValue, 0, 1);
+  } catch {
+    return initialPlayerState.volume;
+  }
 };
 
 const formatMediaError = (error: MediaError | null): string | null => {
@@ -47,7 +68,10 @@ const formatPlaybackError = (error: unknown, mediaError: MediaError | null): str
 };
 
 export const useAudioPlayer = (tracksById: TrackMap): AudioPlayerController => {
-  const [state, dispatch] = useReducer(playerReducer, initialPlayerState);
+  const [state, dispatch] = useReducer(playerReducer, initialPlayerState, (baseState) => ({
+    ...baseState,
+    volume: readPersistedVolume(),
+  }));
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -118,6 +142,14 @@ export const useAudioPlayer = (tracksById: TrackMap): AudioPlayerController => {
   useEffect(() => {
     audio.volume = state.volume;
   }, [audio, state.volume]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(PLAYER_VOLUME_STORAGE_KEY, String(state.volume));
+    } catch {
+      // Ignore persistence failures (e.g. storage disabled).
+    }
+  }, [state.volume]);
 
   useEffect(() => {
     if (!currentTrack) {

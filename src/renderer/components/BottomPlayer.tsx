@@ -62,9 +62,15 @@ export const BottomPlayer = ({
   onCycleRepeatMode,
   onToggleShuffle,
   onOpenFullscreen,
-}: BottomPlayerProps): React.JSX.Element => (
-  <div className="liquid-glass-bar no-drag w-full rounded-[20px] px-4 py-2.5">
-    <div className="flex items-center gap-3">
+}: BottomPlayerProps): React.JSX.Element => {
+  const safeDuration = Math.max(duration, 1);
+  const progressValue = Math.min(currentTime, safeDuration);
+  const progressPercent = Math.max(0, Math.min(100, (progressValue / safeDuration) * 100));
+  const volumePercent = Math.max(0, Math.min(100, volume * 100));
+
+  return (
+    <div className="liquid-glass-bar no-drag w-full rounded-[20px] px-4 py-2.5">
+      <div className="flex items-center gap-3">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <button
           className="group/cover no-drag relative isolate h-10 w-10 shrink-0 overflow-hidden rounded-xl shadow-sm outline-none transition-transform hover:scale-[1.02] focus-visible:ring-2 focus-visible:ring-primary/70"
@@ -87,7 +93,7 @@ export const BottomPlayer = ({
         </div>
       </div>
 
-      <div className="flex w-[320px] shrink-0 flex-col items-center gap-1.5">
+      <div className="flex w-[360px] shrink-0 flex-col items-center gap-1.5">
         <div className="flex items-center gap-3">
           <button
             className={`${controlClass} ${shuffle ? 'text-primary' : ''}`}
@@ -100,7 +106,7 @@ export const BottomPlayer = ({
             <SkipBack size={20} />
           </button>
           <button
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-on-surface text-white transition-transform hover:scale-105"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-on-surface text-background transition-transform hover:scale-105"
             type="button"
             aria-label={isPlaying ? 'Pause' : 'Play'}
             onClick={onTogglePlay}>
@@ -119,15 +125,16 @@ export const BottomPlayer = ({
             <Repeat size={18} />
           </button>
         </div>
-        <div className="flex w-[248px] items-center justify-center gap-2 text-[10px] text-on-surface-variant">
+        <div className="flex w-[310px] items-center justify-center gap-2 text-[10px] text-on-surface-variant">
           <span className="w-10 text-right">{formatDuration(currentTime)}</span>
           <input
-            className="w-full accent-primary"
+            className="no-thumb-slider no-thumb-slider--thick w-full"
+            style={{ ['--range-progress' as string]: `${progressPercent}%` }}
             type="range"
             min={0}
-            max={Math.max(duration, 1)}
+            max={safeDuration}
             step={0.1}
-            value={Math.min(currentTime, Math.max(duration, 1))}
+            value={progressValue}
             onChange={(event) => onSeek(Number(event.target.value))}
           />
           <span className="w-10">{formatDuration(duration)}</span>
@@ -139,7 +146,8 @@ export const BottomPlayer = ({
         <div className="flex items-center gap-2">
           <Volume2 size={17} className="text-on-surface-variant" />
           <input
-            className="w-20 accent-primary"
+            className="no-thumb-slider w-20"
+            style={{ ['--range-progress' as string]: `${volumePercent}%` }}
             type="range"
             min={0}
             max={1}
@@ -150,5 +158,6 @@ export const BottomPlayer = ({
         </div>
       </div>
     </div>
-  </div>
-);
+    </div>
+  );
+};

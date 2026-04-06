@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Music2 } from 'lucide-react';
 import { AppShell } from './components/AppShell';
 import { BottomPlayer } from './components/BottomPlayer';
@@ -45,6 +45,11 @@ const underConstructionPages = new Set<AppPage>([
   'albums',
 ]);
 const DEV_OPTIONS_STORAGE_KEY = 'melody.settings.developer-options';
+const PAGE_TRANSITION_MS = 220;
+const FULLSCREEN_TRANSITION_MS = 360;
+
+type PageTransitionPhase = 'idle' | 'exit' | 'enter';
+type FullscreenPhase = 'closed' | 'entering' | 'open' | 'exiting';
 
 const formatScannedAt = (value: string | null): string | null => {
   if (!value) {
@@ -82,10 +87,17 @@ const copyTextToClipboard = async (text: string): Promise<void> => {
 export default function App(): React.JSX.Element {
   const appApi = useMemo(() => getAppApi(), []);
   const [currentPage, setCurrentPage] = useState<AppPage>('home');
+  const [displayedPage, setDisplayedPage] = useState<AppPage>('home');
+  const [pageTransitionPhase, setPageTransitionPhase] = useState<PageTransitionPhase>('idle');
+  const [fullscreenPhase, setFullscreenPhase] = useState<FullscreenPhase>('closed');
+  const transitionTimerRef = useRef<number | null>(null);
+  const transitionRafRef = useRef<number | null>(null);
+  const displayedPageRef = useRef<AppPage>('home');
+  const fullscreenTimerRef = useRef<number | null>(null);
+  const fullscreenRafRef = useRef<number | null>(null);
   const [library, setLibrary] = useState<LibrarySnapshot>(createEmptyLibrarySnapshot());
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   const [selectedPlaylistId, setSelectedPlaylistId] = useState<string | null>(null);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isWorking, setIsWorking] = useState(false);
   const [isPickingFolder, setIsPickingFolder] = useState(false);
@@ -148,6 +160,96 @@ export default function App(): React.JSX.Element {
 
     setSelectedPlaylistId(null);
   }, [playlists, selectedPlaylistId]);
+
+  useEffect(() => {
+    displayedPageRef.current = displayedPage;
+  }, [displayedPage]);
+
+  useEffect(() => {
+    if (currentPage === displayedPageRef.current) {
+      return;
+    }
+
+    if (transitionTimerRef.current !== null) {
+      window.clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = null;
+    }
+    if (transitionRafRef.current !== null) {
+      window.cancelAnimationFrame(transitionRafRef.current);
+      transitionRafRef.current = null;
+    }
+
+    setPageTransitionPhase('exit');
+    transitionTimerRef.current = window.setTimeout(() => {
+      setDisplayedPage(currentPage);
+      setPageTransitionPhase('enter');
+      transitionRafRef.current = window.requestAnimationFrame(() => {
+        transitionRafRef.current = window.requestAnimationFrame(() => {
+          setPageTransitionPhase('idle');
+          transitionRafRef.current = null;
+        });
+      });
+      transitionTimerRef.current = null;
+    }, PAGE_TRANSITION_MS);
+  }, [currentPage]);
+
+  useEffect(
+    () => () => {
+      if (transitionTimerRef.current !== null) {
+        window.clearTimeout(transitionTimerRef.current);
+      }
+      if (transitionRafRef.current !== null) {
+        window.cancelAnimationFrame(transitionRafRef.current);
+      }
+    },
+    []
+  );
+
+  const clearFullscreenAnimationHandles = useCallback((): void => {
+    if (fullscreenTimerRef.current !== null) {
+      window.clearTimeout(fullscreenTimerRef.current);
+      fullscreenTimerRef.current = null;
+    }
+    if (fullscreenRafRef.current !== null) {
+      window.cancelAnimationFrame(fullscreenRafRef.current);
+      fullscreenRafRef.current = null;
+    }
+  }, []);
+
+  const handleOpenFullscreen = useCallback((): void => {
+    if (fullscreenPhase === 'open' || fullscreenPhase === 'entering') {
+      return;
+    }
+
+    clearFullscreenAnimationHandles();
+    setFullscreenPhase('entering');
+    fullscreenRafRef.current = window.requestAnimationFrame(() => {
+      fullscreenRafRef.current = window.requestAnimationFrame(() => {
+        setFullscreenPhase('open');
+        fullscreenRafRef.current = null;
+      });
+    });
+  }, [clearFullscreenAnimationHandles, fullscreenPhase]);
+
+  const handleCloseFullscreen = useCallback((): void => {
+    if (fullscreenPhase === 'closed' || fullscreenPhase === 'exiting') {
+      return;
+    }
+
+    clearFullscreenAnimationHandles();
+    setFullscreenPhase('exiting');
+    fullscreenTimerRef.current = window.setTimeout(() => {
+      setFullscreenPhase('closed');
+      fullscreenTimerRef.current = null;
+    }, FULLSCREEN_TRANSITION_MS);
+  }, [clearFullscreenAnimationHandles, fullscreenPhase]);
+
+  useEffect(
+    () => () => {
+      clearFullscreenAnimationHandles();
+    },
+    [clearFullscreenAnimationHandles]
+  );
 
   useEffect(() => {
     const unsubscribe = appApi.onScanProgress((payload) => {
@@ -293,7 +395,7 @@ export default function App(): React.JSX.Element {
     [persistPlaylists, playlists, runWorkingAction]
   );
 
-  const pageTitle = pageTitleMap[currentPage];
+  const pageTitle = pageTitleMap[displayedPage];
   const subtitle = `${library.tracks.length} tracks · ${library.albums.length} albums · ${library.artists.length} artists`;
   const debugSnapshot = useMemo(() => {
     const currentTrack = player.currentTrack;
@@ -399,23 +501,23 @@ export default function App(): React.JSX.Element {
     }
   }, [appApi]);
 
-  const renderMainContent = (): React.JSX.Element => {
+  const renderMainContent = (activePage: AppPage): React.JSX.Element => {
     if (isLoading) {
       return (
         <div className="flex h-full min-h-[360px] items-center justify-center text-on-surface-variant">Loading...</div>
       );
     }
 
-    if (underConstructionPages.has(currentPage)) {
+    if (underConstructionPages.has(activePage)) {
       return (
         <div className="flex h-full min-h-[420px] flex-col items-center justify-center gap-2 text-on-surface-variant">
           <Music2 size={24} />
-          <p>{pageTitle} section is under construction.</p>
+          <p>{pageTitleMap[activePage]} section is under construction.</p>
         </div>
       );
     }
 
-    if (currentPage === 'home') {
+    if (activePage === 'home') {
       return (
         <HomePage
           tracks={library.tracks}
@@ -424,7 +526,7 @@ export default function App(): React.JSX.Element {
       );
     }
 
-    if (currentPage === 'search') {
+    if (activePage === 'search') {
       return (
         <SearchPage
           tracks={library.tracks}
@@ -433,7 +535,7 @@ export default function App(): React.JSX.Element {
       );
     }
 
-    if (currentPage === 'songs') {
+    if (activePage === 'songs') {
       return (
         <SongsPage
           tracks={library.tracks}
@@ -442,7 +544,7 @@ export default function App(): React.JSX.Element {
       );
     }
 
-    if (currentPage === 'playlists') {
+    if (activePage === 'playlists') {
       return (
         <PlaylistsPage
           playlists={playlists}
@@ -489,6 +591,7 @@ export default function App(): React.JSX.Element {
   };
 
   const currentError = errorMessage ?? player.playbackError;
+  const shouldRenderFullscreen = fullscreenPhase !== 'closed';
 
   return (
     <AppShell
@@ -502,17 +605,17 @@ export default function App(): React.JSX.Element {
       }
       header={<Header title={pageTitle} subtitle={subtitle} resolvedTheme={resolvedTheme} onToggleTheme={toggleThemeMode} />}
       content={
-        <>
+        <div className="page-transition-layer" data-phase={pageTransitionPhase}>
           {currentError ? (
             <div className="mx-8 mt-4 rounded-xl border border-[#d9534f]/30 bg-[#d9534f]/10 px-3 py-2 text-sm text-[#9f2c2a] lg:mx-10">
               {currentError}
             </div>
           ) : null}
-          {renderMainContent()}
-        </>
+          {renderMainContent(displayedPage)}
+        </div>
       }
       bottomPlayer={
-        isFullscreen ? null : (
+        <div className="bottom-player-transition" data-phase={fullscreenPhase}>
           <BottomPlayer
             currentTrack={player.currentTrack}
             isPlaying={player.state.isPlaying}
@@ -528,12 +631,12 @@ export default function App(): React.JSX.Element {
             onSetVolume={player.setVolume}
             onCycleRepeatMode={player.cycleRepeatMode}
             onToggleShuffle={player.toggleShuffle}
-            onOpenFullscreen={() => setIsFullscreen(true)}
+            onOpenFullscreen={handleOpenFullscreen}
           />
-        )
+        </div>
       }
       fullscreenOverlay={
-        isFullscreen ? (
+        shouldRenderFullscreen ? (
           <FullscreenPlayer
             currentTrack={player.currentTrack}
             isPlaying={player.state.isPlaying}
@@ -541,7 +644,8 @@ export default function App(): React.JSX.Element {
             duration={player.state.duration}
             repeatMode={player.state.repeatMode}
             shuffle={player.state.shuffle}
-            onClose={() => setIsFullscreen(false)}
+            phase={fullscreenPhase}
+            onClose={handleCloseFullscreen}
             onTogglePlay={player.togglePlay}
             onNextTrack={player.nextTrack}
             onPreviousTrack={player.previousTrack}
