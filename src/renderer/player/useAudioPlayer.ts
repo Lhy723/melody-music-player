@@ -1,0 +1,171 @@
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { RepeatMode, Track } from '../../shared/types';
+import { initialPlayerState, playerReducer } from './playerReducer';
+
+type TrackMap = Map<string, Track>;
+
+export interface AudioPlayerController {
+  currentTrack: Track | null;
+  queueTracks: Track[];
+  state: typeof initialPlayerState;
+  playbackError: string | null;
+  playTrack: (trackId: string, queueTrackIds?: string[]) => void;
+  togglePlay: () => void;
+  nextTrack: () => void;
+  previousTrack: () => void;
+  setCurrentTime: (timeSec: number) => void;
+  setVolume: (volume: number) => void;
+  cycleRepeatMode: () => void;
+  toggleShuffle: () => void;
+}
+
+const repeatOrder: RepeatMode[] = ['off', 'all', 'one'];
+
+export const useAudioPlayer = (tracksById: TrackMap): AudioPlayerController => {
+  const [state, dispatch] = useReducer(playerReducer, initialPlayerState);
+  const [playbackError, setPlaybackError] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  if (!audioRef.current) {
+    audioRef.current = new Audio();
+    audioRef.current.preload = 'metadata';
+  }
+
+  const audio = audioRef.current;
+
+  useEffect(() => {
+    const handleTimeUpdate = (): void => {
+      dispatch({ type: 'set-time', currentTime: audio.currentTime || 0 });
+    };
+
+    const handleLoadedMetaData = (): void => {
+      dispatch({ type: 'set-duration', duration: audio.duration || 0 });
+    };
+
+    const handleEnded = (): void => {
+      dispatch({ type: 'play-ended' });
+    };
+
+    const handleError = (): void => {
+      setPlaybackError('Playback failed for this track.');
+      dispatch({ type: 'set-playing', isPlaying: false });
+    };
+
+    audio.addEventListener('timeupdate', handleTimeUpdate);
+    audio.addEventListener('loadedmetadata', handleLoadedMetaData);
+    audio.addEventListener('ended', handleEnded);
+    audio.addEventListener('error', handleError);
+
+    return () => {
+      audio.pause();
+      audio.removeEventListener('timeupdate', handleTimeUpdate);
+      audio.removeEventListener('loadedmetadata', handleLoadedMetaData);
+      audio.removeEventListener('ended', handleEnded);
+      audio.removeEventListener('error', handleError);
+    };
+  }, [audio]);
+
+  const currentTrack = useMemo(() => {
+    if (!state.currentTrackId) {
+      return null;
+    }
+    return tracksById.get(state.currentTrackId) ?? null;
+  }, [state.currentTrackId, tracksById]);
+
+  const queueTracks = useMemo(
+    () => state.queueTrackIds.map((trackId) => tracksById.get(trackId)).filter((track): track is Track => Boolean(track)),
+    [state.queueTrackIds, tracksById]
+  );
+
+  useEffect(() => {
+    if (!currentTrack) {
+      audio.pause();
+      return;
+    }
+
+    if (audio.src !== currentTrack.sourceUrl) {
+      audio.src = currentTrack.sourceUrl;
+      audio.load();
+    }
+  }, [audio, currentTrack]);
+
+  useEffect(() => {
+    audio.volume = state.volume;
+  }, [audio, state.volume]);
+
+  useEffect(() => {
+    if (!currentTrack) {
+      return;
+    }
+
+    if (state.isPlaying) {
+      audio.play().catch(() => {
+        setPlaybackError('Unable to start playback.');
+        dispatch({ type: 'set-playing', isPlaying: false });
+      });
+      return;
+    }
+
+    audio.pause();
+  }, [audio, currentTrack, state.isPlaying]);
+
+  const playTrack = (trackId: string, queueTrackIds?: string[]): void => {
+    setPlaybackError(null);
+    dispatch({ type: 'play-track', trackId, queueTrackIds });
+  };
+
+  const togglePlay = (): void => {
+    setPlaybackError(null);
+    dispatch({ type: 'toggle-play' });
+  };
+
+  const nextTrack = (): void => {
+    setPlaybackError(null);
+    dispatch({ type: 'next' });
+  };
+
+  const previousTrack = (): void => {
+    if (audio.currentTime > 3) {
+      audio.currentTime = 0;
+      dispatch({ type: 'set-time', currentTime: 0 });
+      return;
+    }
+    setPlaybackError(null);
+    dispatch({ type: 'previous' });
+  };
+
+  const setCurrentTime = (timeSec: number): void => {
+    const nextTime = Number.isFinite(timeSec) ? Math.max(0, timeSec) : 0;
+    audio.currentTime = nextTime;
+    dispatch({ type: 'set-time', currentTime: nextTime });
+  };
+
+  const setVolume = (volume: number): void => {
+    dispatch({ type: 'set-volume', volume });
+  };
+
+  const cycleRepeatMode = (): void => {
+    const currentIndex = repeatOrder.indexOf(state.repeatMode);
+    const nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % repeatOrder.length;
+    dispatch({ type: 'set-repeat-mode', repeatMode: repeatOrder[nextIndex] });
+  };
+
+  const toggleShuffle = (): void => {
+    dispatch({ type: 'toggle-shuffle' });
+  };
+
+  return {
+    currentTrack,
+    queueTracks,
+    state,
+    playbackError,
+    playTrack,
+    togglePlay,
+    nextTrack,
+    previousTrack,
+    setCurrentTime,
+    setVolume,
+    cycleRepeatMode,
+    toggleShuffle,
+  };
+};
